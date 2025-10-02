@@ -1,0 +1,59 @@
+﻿@{
+    ViewData["Title"] = "Tambah Kategori";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header"><h3>Tambah Kategori</h3></div>
+            <div class="card-body">
+                @Html.Partial("_Form")
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        const LS_KEY = "kategoriList";
+
+        function getAllKategori() {
+            return JSON.parse(localStorage.getItem(LS_KEY)) || [];
+        }
+        function saveAllKategori(list) {
+            localStorage.setItem(LS_KEY, JSON.stringify(list));
+        }
+
+        $("#kategoriForm").on("submit", function(e) {
+            e.preventDefault();
+            const list = getAllKategori();
+
+            // generate id
+            const newId = list.length ? (Math.max(...list.map(x=>x.id)) + 1) : 1;
+
+            const newItem = {
+                id: newId,
+                tipe: $("#tipe").val(),
+                nama: $("#nama").val().trim(),
+                deskripsi: $("#deskripsi").val().trim(),
+                status: $("#status").val()
+            };
+
+            if (!newItem.nama) {
+                alert("Nama wajib diisi");
+                return;
+            }
+
+            list.push(newItem);
+            saveAllKategori(list);
+
+            // optional: toast using AdminLTE toasts
+            if ($(document).Toasts) {
+                $(document).Toasts('create', { class: 'bg-success', title: 'Sukses', body: 'Kategori disimpan', autohide:true, delay:2000 });
+            }
+
+            // redirect ke index
+            window.location.href = "/Kategori";
+        });
+    </script>
+}

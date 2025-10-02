@@ -1,0 +1,55 @@
+﻿@{
+    ViewData["Title"] = "Detail Kategori";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header"><h3>Detail Kategori</h3></div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">ID</dt>
+                    <dd class="col-sm-9" id="d_id"></dd>
+                    <dt class="col-sm-3">Tipe</dt>
+                    <dd class="col-sm-9" id="d_tipe"></dd>
+                    <dt class="col-sm-3">Nama</dt>
+                    <dd class="col-sm-9" id="d_nama"></dd>
+                    <dt class="col-sm-3">Deskripsi</dt>
+                    <dd class="col-sm-9" id="d_deskripsi"></dd>
+                    <dt class="col-sm-3">Status</dt>
+                    <dd class="col-sm-9" id="d_status"></dd>
+                </dl>
+
+                <a href="/Kategori" class="btn btn-secondary">Kembali</a>
+                <a id="btnEdit" class="btn btn-warning">Edit</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="page" data-id="@ViewData["Id"]" style="display:none"></div>
+
+@section Scripts {
+    <script>
+        const LS_KEY = "kategoriList";
+        function getAllKategori(){ return JSON.parse(localStorage.getItem(LS_KEY)) || []; }
+
+        $(document).ready(function(){
+            const id = parseInt($("#page").data("id"));
+            const item = getAllKategori().find(x=>x.id===id);
+            if (!item) {
+                alert("Kategori tidak ditemukan");
+                window.location.href = "/Kategori";
+                return;
+            }
+
+            $("#d_id").text(item.id);
+            $("#d_tipe").text(item.tipe);
+            $("#d_nama").text(item.nama);
+            $("#d_deskripsi").text(item.deskripsi || "-");
+            $("#d_status").text(item.status);
+
+            $("#btnEdit").attr("href", "/Kategori/Read/" + item.id);
+        });
+    </script>
+}

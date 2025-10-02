@@ -1,0 +1,63 @@
+﻿@{
+    ViewData["Title"] = "Edit Kategori";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header"><h3>Edit Kategori</h3></div>
+            <div class="card-body">
+                @Html.Partial("_Form")
+            </div>
+        </div>
+    </div>
+</section>
+
+@* Embedding the id from server into the page so JS can read it *@
+<div id="page" data-id="@ViewData["Id"]" style="display:none"></div>
+
+@section Scripts {
+    <script>
+        const LS_KEY = "kategoriList";
+        function getAllKategori(){ return JSON.parse(localStorage.getItem(LS_KEY)) || []; }
+        function saveAllKategori(list){ localStorage.setItem(LS_KEY, JSON.stringify(list)); }
+
+        $(document).ready(function(){
+            const id = parseInt($("#page").data("id"));
+            const list = getAllKategori();
+            const item = list.find(x => x.id === id);
+            if (!item) {
+                alert("Kategori tidak ditemukan");
+                window.location.href = "/Kategori";
+                return;
+            }
+
+            // populate form
+            $("#kategoriId").val(item.id);
+            $("#tipe").val(item.tipe);
+            $("#nama").val(item.nama);
+            $("#deskripsi").val(item.deskripsi);
+            $("#status").val(item.status);
+
+            // submit handler -> update
+            $("#kategoriForm").on("submit", function(e){
+                e.preventDefault();
+                item.tipe = $("#tipe").val();
+                item.nama = $("#nama").val().trim();
+                item.deskripsi = $("#deskripsi").val().trim();
+                item.status = $("#status").val();
+
+                if (!item.nama) { alert("Nama wajib diisi"); return; }
+
+                // save back
+                saveAllKategori(list);
+
+                if ($(document).Toasts) {
+                    $(document).Toasts('create', { class: 'bg-success', title: 'Sukses', body: 'Kategori diupdate', autohide:true, delay:2000 });
+                }
+
+                window.location.href = "/Kategori";
+            });
+        });
+    </script>
+}

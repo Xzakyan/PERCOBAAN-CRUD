@@ -1,0 +1,46 @@
+﻿@{
+    ViewData["Title"] = "Hapus Kategori";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header"><h3>Hapus Kategori</h3></div>
+            <div class="card-body">
+                <p>Apakah Anda yakin ingin menghapus kategori <strong id="del_name"></strong> ?</p>
+                <button id="btnDelete" class="btn btn-danger">Ya, Hapus</button>
+                <a href="/Kategori" class="btn btn-secondary">Batal</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="page" data-id="@ViewData["Id"]" style="display:none"></div>
+
+@section Scripts {
+    <script>
+        const LS_KEY = "kategoriList";
+        function getAllKategori(){ return JSON.parse(localStorage.getItem(LS_KEY)) || []; }
+        function saveAllKategori(list){ localStorage.setItem(LS_KEY, JSON.stringify(list)); }
+
+        $(document).ready(function(){
+            const id = parseInt($("#page").data("id"));
+            const list = getAllKategori();
+            const idx = list.findIndex(x=>x.id===id);
+            if (idx === -1) { alert("Kategori tidak ditemukan"); window.location.href="/Kategori"; return; }
+            $("#del_name").text(list[idx].nama);
+
+            $("#btnDelete").click(function(){
+                if (!confirm("Yakin ingin menghapus?")) return;
+                list.splice(idx,1);
+                saveAllKategori(list);
+
+                if ($(document).Toasts) {
+                    $(document).Toasts('create', { class: 'bg-success', title: 'Sukses', body: 'Kategori dihapus', autohide:true, delay:2000 });
+                }
+
+                window.location.href = "/Kategori";
+            });
+        });
+    </script>
+}

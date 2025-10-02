@@ -1,0 +1,74 @@
+﻿@{
+    ViewData["Title"] = "Kategori";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<section class="content">
+    <div class="container-fluid">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Daftar Kategori</h3>
+                <a href="/Kategori/Create" class="btn btn-primary float-right">Tambah</a>
+            </div>
+            <div class="card-body">
+                <table id="kategoriTable" class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tipe</th>
+                            <th>Nama</th>
+                            <th>Deskripsi</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        const LS_KEY = "kategoriList";
+
+        function getAllKategori() {
+            return JSON.parse(localStorage.getItem(LS_KEY)) || [];
+        }
+        function saveAllKategori(list) {
+            localStorage.setItem(LS_KEY, JSON.stringify(list));
+        }
+
+        function renderIndexTable() {
+            const list = getAllKategori();
+            const tbody = $("#kategoriTable tbody");
+            tbody.empty();
+            list.forEach(k => {
+                tbody.append(`
+                    <tr>
+                        <td>${k.id}</td>
+                        <td>${k.tipe}</td>
+                        <td>${k.nama}</td>
+                        <td>${k.deskripsi || ""}</td>
+                        <td>${k.status}</td>
+                        <td>
+                            <a class="btn btn-sm btn-info" href="/Kategori/Detail/${k.id}">Detail</a>
+                            <a class="btn btn-sm btn-warning" href="/Kategori/Edit/${k.id}">Edit</a>
+                            <a class="btn btn-sm btn-danger" href="/Kategori/Delete/${k.id}">Hapus</a>
+                        </td>
+                    </tr>
+                `);
+            });
+
+            // (Re)initialize DataTable safely
+            if ($.fn.DataTable.isDataTable('#kategoriTable')) {
+                $('#kategoriTable').DataTable().destroy();
+            }
+            $('#kategoriTable').DataTable({ "responsive": true, "autoWidth": false });
+        }
+
+        $(document).ready(function() {
+            renderIndexTable();
+        });
+    </script>
+}
